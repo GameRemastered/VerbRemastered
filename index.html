@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>VERB // HELIOS ENHANCED</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap');
+        
+        :root {
+            --primary: #ffaa00; 
+            --bg-main: #050505;
+            --surface: #121212;
+            --accent: #00f2ff;
+            --text: #ffffff;
+            --text-dim: #777777;
+            --danger: #ff3e3e;
+            --border: rgba(255, 170, 0, 0.2);
+            --success: #00ff88;
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body { 
+            background-color: var(--bg-main);
+            color: var(--text);
+            height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+            background-image: linear-gradient(rgba(255,170,0,0.03) 1px, transparent 1px), 
+                              linear-gradient(90deg, rgba(255,170,0,0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .container {
+            width: 100%; max-width: 400px; height: 100vh;
+            background: var(--surface);
+            display: flex; flex-direction: column;
+            position: relative; box-shadow: 0 0 100px rgba(0,0,0,1);
+        }
+
+        .header { padding: 30px 20px 10px; text-align: center; border-bottom: 1px solid var(--border); }
+        .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 4px; color: var(--primary); text-shadow: 0 0 15px rgba(255,170,0,0.5); }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); padding: 20px; gap: 10px; }
+        .stat-box { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid var(--border); transition: 0.3s; }
+        .stat-box label { font-size: 0.55rem; color: var(--text-dim); text-transform: uppercase; display: block; margin-bottom: 5px; }
+        .stat-box span { font-size: 1rem; font-weight: 700; color: var(--primary); }
+
+        .view { flex: 1; overflow-y: auto; padding: 0 20px 100px; }
+        .mission-card { background: rgba(255,170,0,0.05); margin-bottom: 15px; border-radius: 166px; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--primary); border-radius: 16px; }
+        .m-info h4 { font-size: 0.9rem; margin-bottom: 4px; }
+        .m-info p { font-size: 0.7rem; color: var(--text-dim); }
+        .m-reward { color: var(--primary); font-weight: 700; font-size: 0.8rem; }
+
+        .nav-bar { position: absolute; bottom: 20px; left: 20px; right: 20px; background: rgba(20,20,20,0.9); backdrop-filter: blur(10px); border-radius: 20px; display: grid; grid-template-columns: repeat(3, 1fr); padding: 10px; border: 1px solid var(--border); }
+        .nav-item { text-align: center; padding: 10px; cursor: pointer; border-radius: 12px; transition: 0.3s; }
+        .nav-item div { font-size: 1.2rem; }
+        .nav-item label { font-size: 0.6rem; color: var(--text-dim); display: block; }
+
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .modal { background: #111; width: 100%; max-width: 360px; border-radius: 24px; padding: 25px; border: 1px solid var(--primary); }
+
+        .timer { font-size: 3rem; font-weight: 700; color: var(--danger); text-align: center; margin-bottom: 20px; }
+        .slots { display: flex; justify-content: center; gap: 8px; margin-bottom: 30px; flex-wrap: wrap; }
+        .slot { 
+            width: 38px; height: 48px; background: #1a1a1a; border-bottom: 3px solid var(--text-dim); 
+            display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700;
+        }
+        .slot.locked { color: var(--text-dim); border-bottom: 3px solid #333; background: #000; cursor: not-allowed; }
+        .slot.active { border-color: var(--primary); color: var(--primary); background: rgba(255,170,0,0.1); }
+
+        .keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .key { background: #222; border: none; color: white; padding: 12px 0; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .key:active { background: var(--primary); color: black; }
+
+        .btn { width: 100%; padding: 15px; border-radius: 14px; border: none; font-weight: 700; margin-top: 10px; cursor: pointer; }
+        .btn-main { background: var(--primary); color: black; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
+
+        .hint-notif {
+            position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 350px; background: var(--primary); color: black;
+            padding: 15px; border-radius: 15px; text-align: center; font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 2000;
+            transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .hint-notif.show { top: 20px; }
+
+        .toast-float {
+            position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+            color: var(--success); font-weight: 700; font-size: 1.2rem;
+            animation: floatUp 1.5s forwards; pointer-events: none; z-index: 1000;
+        }
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translateY(0); }
+            20% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-100px); }
+        }
+
+        .shop-container { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+        .shop-item {
+            background: rgba(255,255,255,0.05); padding: 15px; border-radius: 16px;
+            display: grid; grid-template-columns: 1fr auto; align-items: center;
+            border: 1px solid var(--border);
+        }
+        .shop-info b { font-size: 1rem; color: var(--text); }
+        .shop-info p { font-size: 0.65rem; color: var(--text-dim); }
+        .btn-buy { background: var(--primary); color: black; border: none; padding: 10px 15px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+
+        .desc-text { font-size: 0.75rem; color: var(--text-dim); line-height: 1.5; margin-bottom: 15px; background: rgba(255,255,255,0.02); padding: 10px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div id="hintBox" class="hint-notif"></div>
+<div id="app" class="container"></div>
+
+<script>
+    const QUESTS = [
+        { name: "Pemain Pemula", target: 3, reward: 200 },
+        { name: "Ahli Kata", target: 10, reward: 500 },
+        { name: "Penjinak Bom", target: 25, reward: 1200 },
+        { name: "Legenda Verb", target: 50, reward: 5000 }
+    ];
+
+    const PACKS = [
+        { qty: 1, price: 500, label: "PAKET MULAI" }, 
+        { qty: 10, price: 3500, label: "BUNDEL PEMAIN" }, 
+        { qty: 50, price: 12000, label: "KOTAK ELITE" }
+    ];
+
+    const CODES = {
+        "HELIOS": { m: 2000, h: 5 },
+        "SECREAT": { m: 2000, h: 5 },
+        "YOU ARE CHEATER": { m: 2000, h: 5 },
+        "MY WAY": { m: 20000, h: 5 },
+        "GAMEREMASTERED": { m: 66666, h: 666 },
+        "BEST GAME": { m: 2000, h: 5 },
+        "2025": { m: 2025, h: 25 },
+        "2026": { m: 2026, h: 26 },
+        "GOLDEN": { m: 5000, h: 0 },
+        "VERB2026": { m: 2000, h: 5 }
+    };
+
+    let state = JSON.parse(localStorage.getItem('VERB_HELIOS_V2')) || {
+        money: 1000, hints: 3, wins: 0, usedCodes: []
+    };
+
+    function save() { localStorage.setItem('VERB_HELIOS_V2', JSON.stringify(state)); }
+
+    function showMoneyPop(amt) {
+        const pop = document.createElement('div');
+        pop.className = 'toast-float';
+        pop.innerText = `+$${amt}`;
+        document.body.appendChild(pop);
+        setTimeout(() => pop.remove(), 1500);
+    }
+
+    function showHintNotif(msg) {
+        const box = document.getElementById('hintBox');
+        box.innerText = msg;
+        box.classList.add('show');
+        setTimeout(() => {
+            box.classList.remove('show');
+        }, 5000);
+    }
+
+    function renderLobby() {
+        const app = document.getElementById('app');
+        app.innerHTML = `
+            <div class="header">
+                <div class="logo">VERB</div>
+                <div style="font-size:0.6rem; color:var(--text-dim); letter-spacing:2px">EDISI // HELIOS</div>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-box"><label>Kredit</label><span id="monDisplay">💰${state.money}</span></div>
+                <div class="stat-box"><label>Bantuan</label><span>💡${state.hints}</span></div>
+                <div class="stat-box"><label>Menang</label><span>🏆${state.wins}</span></div>
+            </div>
+            <div class="view">
+                <p style="font-size:0.7rem; color:var(--primary); margin-bottom:15px; font-weight:700">KONTRAK AKTIF</p>
+                ${QUESTS.map(q => `
+                    <div class="mission-card">
+                        <div class="m-info">
+                            <h4>${q.name}</h4>
+                            <p>Progres: ${state.wins}/${q.target}</p>
+                        </div>
+                        <div class="m-reward">+${q.reward}</div>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item" onclick="startGame()"><div>🎮</div><label>MAIN</label></div>
+                <div class="nav-item" onclick="openShop()"><div>🛒</div><label>TOKO</label></div>
+                <div class="nav-item" onclick="openSettings()"><div>⚙️</div><label>SISTEM</label></div>
+            </div>
+        `;
+    }
+
+    function openSettings() {
+        const div = document.createElement('div');
+        div.className = 'overlay';
+        div.innerHTML = `
+            <div class="modal">
+                <h3 style="color:var(--primary); margin-bottom:10px">PENGATURAN SISTEM</h3>
+                <div class="desc-text">
+                    <b>VERB HELIOS V2.0</b><br>
+                    Selamat datang di permainan tebak kata. Huruf berwarna gelap adalah huruf bantuan yang tidak bisa diubah. Isi kotak kosong (_) untuk melengkapi kata yang benar. Gunakan tombol 'Bantuan' jika kamu merasa kesulitan.
+                </div>
+                <input type="text" id="cd" placeholder="MASUKKAN KODE AKSES" class="btn" style="background:#000; color:white; border:1px solid var(--border); text-align:center; margin-bottom:10px">
+                <button class="btn btn-main" onclick="claim()">KLAIM KODE</button>
+                <button class="btn btn-outline" onclick="this.closest('.overlay').remove()">TUTUP</button>
+            </div>
+        `;
+        document.body.appendChild(div);
+    }
+
+    function startGame() {
+        const words = [
+            {p:"B_K_", a:"BUKU"}, {p:"K_P_L", a:"KAPAL"}, {p:"M_N_I", a:"MANDI"},
+            {p:"P_H_N", a:"POHON"}, {p:"B_N_A", a:"BUNGA"}, {p:"R_M_H", a:"RUMAH"},
+            {p:"M_B_L", a:"MOBIL"}, {p:"K_R_T_", a:"KERETA"}, {p:"B_L_N", a:"BULAN"},
+            {p:"B_I_G", a:"BINTANG"}, {p:"G_J_H", a:"GAJAH"}, {p:"K_N_I_G", a:"KUCING"},
+            {p:"P_N_E_L", a:"PENSEL"}, {p:"K_R_A_S", a:"KERTAS"}, {p:"E_E_N", a:"HEWAN"},
+            {p:"S_P_T_", a:"SEPATU"}, {p:"C_L_N_", a:"CELANA"}, {p:"K_M_J_", a:"KEMEJA"},
+            {p:"B_N_E_A", a:"BONEKA"}, {p:"E_B_R", a:"EMBER"}, {p:"P_R_T", a:"PERUT"},
+            {p:"M_L_T", a:"MULUT"}, {p:"H_D_N_", a:"HIDUNG"}, {p:"T_L_N_A", a:"TELINGA"},
+            {p:"T_N_A_", a:"TANGAN"}, {p:"S_N_A_G", a:"SENANG"}, {p:"P_N_T_R", a:"PINTAR"},
+            {p:"M_A_N", a:"MAKAN"}, {p:"M_N_M", a:"MINUM"}, {p:"T_D_R", a:"TIDUR"},
+            {p:"L_R_", a:"LARI"}, {p:"J_L_N", a:"JALAN"}, {p:"L_M_U", a:"LAMPU"},
+            {p:"P_N_U", a:"PINTU"}, {p:"K_S_R", a:"KASUR"}, {p:"D_P_R", a:"DAPUR"},
+            {p:"P_S_R", a:"PASAR"}, {p:"T_M_N", a:"TAMAN"}, {p:"H_T_N", a:"HUTAN"},
+            {p:"S_N_A_", a:"SUNGAI"}, {p:"P_N_A_", a:"PANTAI"}, {p:"G_N_N_", a:"GUNUNG"},
+            {p:"H_U_N", a:"HUJAN"}, {p:"A_G_N", a:"ANGIN"}, {p:"P_N_S", a:"PANAS"},
+            {p:"D_N_I_", a:"DINGIN"}, {p:"K_M_U_E_", a:"KOMPUTER"}, {p:"P_S_W_T", a:"PESAWAT"},
+            {p:"B_T_R_", a:"BATERAI"}, {p:"H_L_O_", a:"HELIOS"}
+        ];
+
+        const sel = words[Math.floor(Math.random()*words.length)];
+        
+        const initialSlots = sel.p.split('');
+        state.game = { 
+            ...sel, 
+            input: [...initialSlots], 
+            locked: initialSlots.map(char => char !== '_'), 
+            cursor: initialSlots.indexOf('_'), 
+            time: 30 
+        };
+
+        const div = document.createElement('div');
+        div.className = 'overlay'; div.id = 'g-ov';
+        document.body.appendChild(div);
+        
+        loop();
+        state.game.itv = setInterval(() => {
+            state.game.time--;
+            if(state.game.time <= 0) { clearInterval(state.game.itv); alert("WAKTU HABIS!"); div.remove(); }
+            else { document.getElementById('tmr').innerText = state.game.time; }
+        }, 1000);
+    }
+
+    function loop() {
+        const ov = document.getElementById('g-ov');
+        if(!ov) return;
+        ov.innerHTML = `
+            <div class="modal" style="max-width:400px">
+                <div class="timer" id="tmr">${state.game.time}</div>
+                <div class="slots">
+                    ${state.game.input.map((c, i) => `
+                        <div class="slot ${state.game.locked[i] ? 'locked' : (state.game.cursor===i ? 'active' : '')}" 
+                             onclick="if(!state.game.locked[${i}]) { state.game.cursor=${i}; loop(); }">
+                            ${c==='_'?'':c}
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="keys">
+                    ${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('').map(k => `<button class="key" onclick="press('${k}')">${k}</button>`).join('')}
+                </div>
+                <button class="btn btn-main" style="margin-top:20px" onclick="check()">KIRIM JAWABAN</button>
+                <button class="btn btn-outline" onclick="hint()">PAKAI BANTUAN (${state.hints})</button>
+            </div>
+        `;
+    }
+
+    function press(k) {
+        if (!state.game.locked[state.game.cursor]) {
+            state.game.input[state.game.cursor] = k;
+            let next = state.game.input.findIndex((char, idx) => char === '_' && !state.game.locked[idx]);
+            if(next !== -1) state.game.cursor = next;
+            loop();
+        }
+    }
+
+    function check() {
+        if(state.game.input.join('') === state.game.a) {
+            const reward = 300;
+            state.money += reward; state.wins++; 
+            save(); renderLobby();
+            showMoneyPop(reward);
+            clearInterval(state.game.itv);
+            alert("JAWABAN BENAR!");
+            document.getElementById('g-ov').remove();
+        } else { alert("JAWABAN SALAH, COBA LAGI"); }
+    }
+
+    function hint() {
+        if(state.hints > 0) {
+            state.hints--; save(); renderLobby();
+            showHintNotif(`KATA RAHASIA: ${state.game.a}`);
+            loop();
+        } else {
+            alert("BANTUAN SUDAH HABIS");
+        }
+    }
+
+    function openShop() {
+        const div = document.createElement('div');
+        div.className = 'overlay';
+        div.innerHTML = `
+            <div class="modal">
+                <h3 style="color:var(--primary); margin-bottom:5px">TOKO PEMAIN</h3>
+                <p style="font-size:0.6rem; color:var(--text-dim); margin-bottom:20px">BELI PERLENGKAPAN BANTUAN</p>
+                <div class="shop-container">
+                    ${PACKS.map(p => `
+                        <div class="shop-item">
+                            <div class="shop-info">
+                                <b>💡 ${p.qty} BANTUAN</b>
+                                <p>${p.label}</p>
+                            </div>
+                            <button class="btn-buy" onclick="buy(${p.qty}, ${p.price})">💰 ${p.price}</button>
+                        </div>
+                    `).join('')}
+                </div>
+                <button class="btn btn-outline" style="margin-top:20px" onclick="this.closest('.overlay').remove()">KELUAR TOKO</button>
+            </div>
+        `;
+        document.body.appendChild(div);
+    }
+
+    function buy(q, p) {
+        if(state.money >= p) {
+            state.money -= p; state.hints += q; save(); renderLobby();
+            alert("PEMBELIAN BERHASIL"); document.querySelector('.overlay').remove();
+        } else { alert("KREDIT TIDAK CUKUP"); }
+    }
+
+    function claim() {
+        const val = document.getElementById('cd').value.toUpperCase();
+        if(state.usedCodes.includes(val)) return alert("KODE SUDAH DIGUNAKAN");
+        if(CODES[val]) {
+            state.money += CODES[val].m; state.hints += CODES[val].h;
+            state.usedCodes.push(val); save(); renderLobby();
+            showMoneyPop(CODES[val].m);
+            alert("KODE BERHASIL DIKLAIM"); document.querySelector('.overlay').remove();
+        } else { alert("KODE TIDAK VALID"); }
+    }
+
+    renderLobby();
+</script>
+</body>
+</html>
